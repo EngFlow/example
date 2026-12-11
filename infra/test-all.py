@@ -26,7 +26,7 @@ def validate_env():
             report_error(f"{key} not set")
 
 
-def find_tests(package):
+def find_tests(package, startup_flags):
     os_name = os.getenv("OS")
     remote = os.getenv("EXECUTION_TYPE")
 
@@ -41,14 +41,14 @@ def find_tests(package):
     """.strip()
 
     print(f"Executing query to find test targets:\n{query}")
-    args = ["bazel", "query", "--output=label", "--", query]
+    args = ["bazel"] + startup_flags + ["query", "--output=label", "--", query]
     result = subprocess.run(args, capture_output=True)
     output = result.stdout.decode()
     return [t for t in output.split("\n") if t]
 
 
-def run_tests(package, extra_flags):
-    targets = find_tests(package)
+def run_tests(package, startup_flags, extra_flags):
+    targets = find_tests(package, startup_flags)
     if not targets:
         print(f"No targets found for {package}, skipping.")
         return 0
@@ -78,7 +78,7 @@ def run_tests(package, extra_flags):
     invocation_id = str(uuid.uuid4())
     flags.append(f"--invocation_id={invocation_id}")
 
-    args = ["bazel", "test"] + flags + ["--"] + targets
+    args = ["bazel"] + startup_flags + ["test"] + flags + ["--"] + targets
     result = subprocess.run(args, check=False)
     sys.stdout.flush()
     sys.stderr.flush()
@@ -121,6 +121,12 @@ def main():
         help="Whether to validate environment variables",
     )
     parser.add_argument(
+        "--startup_flag",
+        action="append",
+        default=[],
+        help="Bazel startup flag, e.g. --nosystem_rc. May be repeated.",
+    )
+    parser.add_argument(
         "extra_flags",
         nargs="*",
         help="Extra flags to pass to bazel test, after --.",
@@ -132,7 +138,7 @@ def main():
 
     package = opts.package
 
-    returncode = run_tests(opts.package, opts.extra_flags)
+    returncode = run_tests(opts.package, opts.startup_flag, opts.extra_flags)
     if returncode != 0:
         sys.exit(returncode)
 
