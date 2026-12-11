@@ -86,14 +86,14 @@ jobs:
         # ios_simulator_device is optional, and overrides the default from .bazelrc.
         xcode:
           - { version: "26.5", ios_sdk: "26.5" }
-          - { version: "27.2", ios_sdk: "27.2", ios_simulator_device: "iPhone Duo" }
+          - { version: "27.2", ios_sdk: "27.2" }
         exclude:
           # TODO: Re-enable when remote-only Xcode versions are supported.
           - execution_type: remote
-            xcode: { version: "27.2", ios_sdk: "27.2", ios_simulator_device: "iPhone Duo" }
+            xcode: { version: "27.2", ios_sdk: "27.2" }
           # TODO: Re-enable when Xcode 27.2 is installed on the macos CI fleet.
           - execution_type: local
-            xcode: { version: "27.2", ios_sdk: "27.2", ios_simulator_device: "iPhone Duo" }
+            xcode: { version: "27.2", ios_sdk: "27.2" }
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
@@ -192,7 +192,7 @@ jobs:
         # ios_simulator_device is optional, and overrides the default from .bazelrc.
         xcode:
           - { version: "26.5", ios_sdk: "26.5" }
-          - { version: "27.2", ios_sdk: "27.2", ios_simulator_device: "iPhone Duo" }
+          - { version: "27.2", ios_sdk: "27.2" }
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
