@@ -161,3 +161,12 @@ scala_deps.scalatest()
 
 bazel_dep(name = "rules_shell", version = "0.8.0")
 bazel_dep(name = "bazel_features", version = "1.54.1")
+
+# Use the in-host simulator manager
+bazel_dep(name = "simulator_manager", version = "0.1.0")
+archive_override(
+    module_name = "simulator_manager",
+    integrity = "sha256-tWQnaRcraAMHtV4ntmDP1neHzJN/14rIzmC9tCGE1Ks=",
+    strip_prefix = "simulator_manager-v0.1.0",
+    urls = ["https://storage.googleapis.com/engflow-release-public/simulator_manager/v0.1.0/simulator_manager-v0.1.0.tar.gz"],
+)
