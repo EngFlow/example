@@ -1,0 +1,32 @@
+name: "Fetch RPC credentials"
+description: >-
+  Fetches OPAL_RPC_CREDENTIALS from AWS Secrets Manager and exports it to the
+  environment in the Bazel credential helper format. The calling job needs the
+  `id-token: write` permission.
+
+runs:
+  using: "composite"
+  steps:
+    - name: Configure AWS credentials
+      uses: "aws-actions/configure-aws-credentials@d979d5b3a71173a29b74b5b88418bfda9437d885"
+      with:
+        role-to-assume: "arn:aws:iam::645088952840:role/github-actions-prod-prod-ops-runner"
+        role-duration-seconds: 900
+        aws-region: "eu-west-1"
+
+    - name: Fetch cluster RPC credentials from AWS
+      uses: "aws-actions/aws-secretsmanager-get-secrets@2297f9a879480a9e3af9b293ed15c70caf8e1c88" # v3.0.2
+      with:
+        secret-ids: |
+          ,ci-dev-cluster-rpc-credentials
+        parse-json-secrets: true
+
+    # The secret stores a bare JWT, but infra/bazel_credential_helper.sh echoes
+    # OPAL_RPC_CREDENTIALS as-is, so wrap it in the credential helper format.
+    - name: Wrap cluster RPC credentials for Bazel credential helper
+      shell: bash
+      run: |
+        jwt="$(printenv OPAL_RPC_CREDENTIALS)"
+        wrapped="$(jq -nc --arg jwt "$jwt" '{headers:{"x-engflow-auth-method":["jwt-v0"],"x-engflow-auth-token":[$jwt]}}')"
+        echo "::add-mask::$wrapped"
+        echo "OPAL_RPC_CREDENTIALS=${wrapped}" >> "$GITHUB_ENV"
