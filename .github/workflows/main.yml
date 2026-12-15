@@ -18,7 +18,11 @@ concurrency:
 env:
   BAZELISK_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  OPAL_RPC_CREDENTIALS: ${{ secrets.OPAL_RPC_CREDENTIALS }}
+
+permissions:
+  contents: read
+  # Required to authenticate to AWS and fetch the RPC credentials.
+  id-token: write
 
 jobs:
   macos-test-matrix:
@@ -53,6 +57,9 @@ jobs:
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+
+      - name: Fetch RPC credentials
+        uses: ./.github/actions/fetch-rpc-credentials
 
       - name: Set up authentication
         shell: bash
@@ -97,6 +104,9 @@ jobs:
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+
+      - name: Fetch RPC credentials
+        uses: ./.github/actions/fetch-rpc-credentials
 
       - name: Set up authentication
         shell: bash
@@ -156,6 +166,9 @@ jobs:
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
+      - name: Fetch RPC credentials
+        uses: ./.github/actions/fetch-rpc-credentials
+
       - name: Set up authentication
         shell: bash
         run: cp infra/bazelrc .bazelrc.user
@@ -196,6 +209,9 @@ jobs:
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+
+      - name: Fetch RPC credentials
+        uses: ./.github/actions/fetch-rpc-credentials
 
       - name: Set up authentication
         shell: bash
@@ -243,6 +259,9 @@ jobs:
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+
+      - name: Fetch RPC credentials
+        uses: ./.github/actions/fetch-rpc-credentials
 
       - name: Set up authentication
         shell: bash
