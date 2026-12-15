@@ -21,9 +21,11 @@ def report_error(msg):
 
 
 def validate_env():
-    for key in ("ARCH", "OS", "EXECUTION_TYPE", "OPAL_RPC_CREDENTIALS"):
+    for key in ("ARCH", "OS", "EXECUTION_TYPE"):
         if not os.getenv(key):
             report_error(f"{key} not set")
+    if not os.getenv("OPAL_OIDC_TOKEN") and not os.getenv("OPAL_RPC_CREDENTIALS"):
+        report_error("Neither OPAL_OIDC_TOKEN nor OPAL_RPC_CREDENTIALS set")
 
 
 def find_tests(package, startup_flags):
