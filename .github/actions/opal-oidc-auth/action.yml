@@ -1,0 +1,29 @@
+name: "Authenticate to opal"
+description: >-
+  Gets a GCP ID token for the opal cluster via OIDC federation and exports it
+  as OPAL_OIDC_TOKEN, for infra/bazel_credential_helper.sh. The calling job
+  needs the `id-token: write` permission.
+
+runs:
+  using: "composite"
+  steps:
+    - name: Authenticate to GCP
+      id: gcp_auth
+      uses: "google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed"
+      with:
+        token_format: "id_token"
+        id_token_audience: "https://opal.cluster.engflow.com"
+        id_token_include_email: true
+        # Only the ID token is needed, so don't leave a credentials file in
+        # the workspace.
+        create_credentials_file: false
+        workload_identity_provider: "projects/474847624236/locations/global/workloadIdentityPools/github-actions-prod-ci/providers/github-actions-prod-ci"
+        service_account: "github-actions-prod-ci@engflow.iam.gserviceaccount.com"
+
+    - name: Export opal ID token
+      shell: bash
+      env:
+        TOKEN: ${{ steps.gcp_auth.outputs.id_token }}
+      run: |
+        echo "::add-mask::${TOKEN}"
+        echo "OPAL_OIDC_TOKEN=${TOKEN}" >> "$GITHUB_ENV"

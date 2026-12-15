@@ -18,10 +18,15 @@ concurrency:
 env:
   BAZELISK_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  OPAL_RPC_CREDENTIALS: ${{ secrets.OPAL_RPC_CREDENTIALS }}
+
+permissions:
+  contents: read
 
 jobs:
   macos-test-matrix:
+    permissions:
+      contents: read
+      id-token: write # To authenticate to opal via GCP.
     runs-on:
       - self-hosted
       - "os=macos"
@@ -54,6 +59,9 @@ jobs:
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
+      - name: Authenticate to opal
+        uses: ./.github/actions/opal-oidc-auth
+
       - name: Set up authentication
         shell: bash
         run: cp infra/bazelrc .bazelrc.user
@@ -70,6 +78,9 @@ jobs:
         run: python3 infra/test-all.py --package=${{ matrix.test_package }}
 
   macos-ios-test-matrix:
+    permissions:
+      contents: read
+      id-token: write # To authenticate to opal via GCP.
     runs-on:
       - self-hosted
       - "os=macos"
@@ -98,6 +109,9 @@ jobs:
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
+      - name: Authenticate to opal
+        uses: ./.github/actions/opal-oidc-auth
+
       - name: Set up authentication
         shell: bash
         run: cp infra/bazelrc .bazelrc.user
@@ -120,6 +134,9 @@ jobs:
           ${{ matrix.xcode.ios_simulator_device && format('--@rules_apple//apple/build_settings:ios_simulator_device="{0}"', matrix.xcode.ios_simulator_device) || '' }}
 
   linux-test-matrix:
+    permissions:
+      contents: read
+      id-token: write # To authenticate to opal via GCP.
     runs-on:
       - self-hosted
       - "os=linux"
@@ -156,6 +173,9 @@ jobs:
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
+      - name: Authenticate to opal
+        uses: ./.github/actions/opal-oidc-auth
+
       - name: Set up authentication
         shell: bash
         run: cp infra/bazelrc .bazelrc.user
@@ -173,6 +193,9 @@ jobs:
 
   # Local ios tests are not supported on linux, so this only runs remote tests.
   linux-ios-test-matrix:
+    permissions:
+      contents: read
+      id-token: write # To authenticate to opal via GCP.
     runs-on:
       - self-hosted
       - "os=linux"
@@ -197,6 +220,9 @@ jobs:
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
+      - name: Authenticate to opal
+        uses: ./.github/actions/opal-oidc-auth
+
       - name: Set up authentication
         shell: bash
         run: cp infra/bazelrc .bazelrc.user
@@ -220,6 +246,9 @@ jobs:
           ${{ matrix.xcode.ios_simulator_device && format('--@rules_apple//apple/build_settings:ios_simulator_device="{0}"', matrix.xcode.ios_simulator_device) || '' }}
 
   bento-snapshot:
+    permissions:
+      contents: read
+      id-token: write # To authenticate to opal via GCP.
     runs-on:
       - self-hosted
       - "os=linux"
@@ -243,6 +272,9 @@ jobs:
 
     steps:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+
+      - name: Authenticate to opal
+        uses: ./.github/actions/opal-oidc-auth
 
       - name: Set up authentication
         shell: bash
