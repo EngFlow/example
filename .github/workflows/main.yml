@@ -14,11 +14,14 @@ concurrency:
   group: ${{ github.workflow }}.${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+  id-token: write
+
 # Recommended here: https://github.com/bazelbuild/bazelisk/issues/88#issuecomment-625178467
 env:
   BAZELISK_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  OPAL_RPC_CREDENTIALS: ${{ secrets.OPAL_RPC_CREDENTIALS }}
 
 jobs:
   macos-test-matrix:
@@ -55,8 +58,7 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        shell: bash
-        run: cp infra/bazelrc .bazelrc.user
+        uses: ./.github/actions/auth
 
       - name: Generate python requirements lock
         shell: bash
@@ -99,8 +101,7 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        shell: bash
-        run: cp infra/bazelrc .bazelrc.user
+        uses: ./.github/actions/auth
 
       - name: Generate python requirements lock
         shell: bash
@@ -157,8 +158,7 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        shell: bash
-        run: cp infra/bazelrc .bazelrc.user
+        uses: ./.github/actions/auth
 
       - name: Generate python requirements lock
         shell: bash
@@ -198,8 +198,7 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        shell: bash
-        run: cp infra/bazelrc .bazelrc.user
+        uses: ./.github/actions/auth
 
       - name: Generate python requirements lock
         shell: bash
@@ -245,8 +244,7 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        shell: bash
-        run: cp infra/bazelrc .bazelrc.user
+        uses: ./.github/actions/auth
 
       - name: Generate python requirements lock
         shell: bash
