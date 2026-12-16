@@ -58,6 +58,8 @@ jobs:
 
       - name: Set up authentication
         uses: ./.github/actions/auth
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
 
       - name: Generate python requirements lock
         shell: bash
@@ -104,6 +106,8 @@ jobs:
 
       - name: Set up authentication
         uses: ./.github/actions/auth
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
 
       - name: Generate python requirements lock
         shell: bash
@@ -164,6 +168,8 @@ jobs:
 
       - name: Set up authentication
         uses: ./.github/actions/auth
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
 
       - name: Generate python requirements lock
         shell: bash
@@ -207,6 +213,8 @@ jobs:
 
       - name: Set up authentication
         uses: ./.github/actions/auth
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
 
       - name: Generate python requirements lock
         shell: bash
@@ -256,6 +264,8 @@ jobs:
 
       - name: Set up authentication
         uses: ./.github/actions/auth
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
 
       - name: Generate python requirements lock
         shell: bash
