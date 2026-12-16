@@ -18,6 +18,7 @@ concurrency:
 env:
   BAZELISK_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  OPAL_RPC_CREDENTIALS: ${{ secrets.OPAL_RPC_CREDENTIALS }}
 
 jobs:
   macos-test-matrix:
@@ -28,9 +29,6 @@ jobs:
       - "os_distribution=tahoe"
       - "os_version=26"
       - "revision=384737b1a2f579dc6dea4ef4341e232d217a5161"
-    permissions:
-      contents: read
-      id-token: write # To authenticate to opal with OIDC.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -57,9 +55,8 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        uses: ./.github/actions/auth
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
+        shell: bash
+        run: cp infra/bazelrc .bazelrc.user
 
       - name: Generate python requirements lock
         shell: bash
@@ -80,9 +77,6 @@ jobs:
       - "os_distribution=tahoe"
       - "os_version=26"
       - "revision=384737b1a2f579dc6dea4ef4341e232d217a5161"
-    permissions:
-      contents: read
-      id-token: write # To authenticate to opal with OIDC.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -105,9 +99,8 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        uses: ./.github/actions/auth
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
+        shell: bash
+        run: cp infra/bazelrc .bazelrc.user
 
       - name: Generate python requirements lock
         shell: bash
@@ -138,9 +131,6 @@ jobs:
       - "engflow-run-id=${{ github.run_id }}"
       - "engflow-bento-allow-save=false"
 
-    permissions:
-      contents: read
-      id-token: write # To authenticate to opal with OIDC.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -167,9 +157,8 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        uses: ./.github/actions/auth
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
+        shell: bash
+        run: cp infra/bazelrc .bazelrc.user
 
       - name: Generate python requirements lock
         shell: bash
@@ -195,9 +184,6 @@ jobs:
       - "engflow-run-id=${{ github.run_id }}"
       - "engflow-bento-allow-save=false"
 
-    permissions:
-      contents: read
-      id-token: write # To authenticate to opal with OIDC.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -212,9 +198,8 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        uses: ./.github/actions/auth
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
+        shell: bash
+        run: cp infra/bazelrc .bazelrc.user
 
       - name: Generate python requirements lock
         shell: bash
@@ -249,9 +234,6 @@ jobs:
       # one should specify "engflow-bento-allow-save=true".
       - "engflow-bento-allow-save=true"
 
-    permissions:
-      contents: read
-      id-token: write # To authenticate to opal with OIDC.
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -263,9 +245,8 @@ jobs:
       - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 
       - name: Set up authentication
-        uses: ./.github/actions/auth
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
+        shell: bash
+        run: cp infra/bazelrc .bazelrc.user
 
       - name: Generate python requirements lock
         shell: bash

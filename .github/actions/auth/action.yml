@@ -3,11 +3,6 @@ description: >-
   Configures Bazel to authenticate to opal with a GitHub Actions OIDC ID token.
   The calling job needs `id-token: write`.
 
-inputs:
-  token:
-    description: "GITHUB_TOKEN"
-    required: true
-
 runs:
   using: "composite"
   steps:
@@ -15,8 +10,13 @@ runs:
     - name: Request OIDC token
       shell: bash
       env:
-        TOKEN: ${{ inputs.version }}
-      run: |       
+        AUDIENCE: "https://opal.cluster.engflow.com"
+      run: |
+        set -euo pipefail
+        ENCODED_AUDIENCE=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "${AUDIENCE}")
+        TOKEN=$(curl -sSf -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${ENCODED_AUDIENCE}" \
+          | python3 -c 'import json, sys; print(json.load(sys.stdin)["value"])')
         echo "::add-mask::${TOKEN}"
         echo "OPAL_OIDC_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
         cp infra/bazelrc .bazelrc.user
