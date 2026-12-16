@@ -1,0 +1,27 @@
+name: "Set up authentication"
+description: >-
+  Configures Bazel to authenticate to opal with an OIDC ID token from GCP
+  Workload Identity Federation. The calling job needs `id-token: write`.
+
+runs:
+  using: "composite"
+  steps:
+    - name: Authenticate to GCP
+      id: gcp_auth
+      uses: "google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed"
+      with:
+        token_format: "id_token"
+        id_token_audience: "https://opal.cluster.engflow.com"
+        id_token_include_email: true
+        workload_identity_provider: "projects/474847624236/locations/global/workloadIdentityPools/github-actions-prod-ci/providers/github-actions-prod-ci"
+        service_account: "github-actions-prod-ci@engflow.iam.gserviceaccount.com"
+
+    # infra/bazel_credential_helper.sh reads OPAL_OIDC_TOKEN.
+    - name: Configure Bazel
+      shell: bash
+      env:
+        TOKEN: ${{ steps.gcp_auth.outputs.id_token }}
+      run: |
+        echo "::add-mask::${TOKEN}"
+        echo "OPAL_OIDC_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
+        cp infra/bazelrc .bazelrc.user
