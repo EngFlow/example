@@ -1,0 +1,34 @@
+name: "Set up authentication"
+description: >-
+  Configures Bazel to authenticate to opal with a GitHub Actions OIDC ID token.
+  The calling job needs `id-token: write`.
+
+runs:
+  using: "composite"
+  steps:
+    # infra/bazel_credential_helper.sh reads OPAL_OIDC_TOKEN.
+    - name: Request OIDC token
+      shell: bash
+      env:
+        AUDIENCE: "https://opal.cluster.engflow.com"
+      run: |
+        set -euo pipefail
+        ENCODED_AUDIENCE=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "${AUDIENCE}")
+        TOKEN=$(curl -sSf -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+          "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${ENCODED_AUDIENCE}" \
+          | python3 -c 'import json, sys; print(json.load(sys.stdin)["value"])')
+        echo "::add-mask::${TOKEN}"
+        # Logs the claims that opal's --oidc_role_mapping matches. The claims are
+        # not secret; the token is useless without its signature, which is not logged.
+        python3 - "${TOKEN}" <<'PY'
+        import base64, json, sys
+        parts = sys.argv[1].split(".")
+        if len(parts) != 3:
+            sys.exit(f"OIDC token has {len(parts)} parts, expected a JWT with 3")
+        payload = parts[1] + "=" * (-len(parts[1]) % 4)
+        claims = json.loads(base64.urlsafe_b64decode(payload))
+        for key in ("iss", "aud", "repository", "repository_visibility", "ref", "event_name"):
+            print(f"{key}={claims.get(key)}")
+        PY
+        echo "OPAL_OIDC_TOKEN=${TOKEN}" >> "${GITHUB_ENV}"
+        cp infra/bazelrc .bazelrc.user

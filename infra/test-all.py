@@ -21,7 +21,7 @@ def report_error(msg):
 
 
 def validate_env():
-    for key in ("ARCH", "OS", "EXECUTION_TYPE", "OPAL_RPC_CREDENTIALS"):
+    for key in ("ARCH", "OS", "EXECUTION_TYPE", "OPAL_OIDC_TOKEN"):
         if not os.getenv(key):
             report_error(f"{key} not set")
 
