@@ -32,6 +32,6 @@ git commit --message "Add the EngFlow Cloud Bridge"
 | `template/README.md` | `.engflow/cloud-bridge/README.md` | Explains each file and flag. Give it to your coding agent. |
 | `template/bazelrc` | `.engflow/cloud-bridge/bazelrc` | The Bazel flags, in the `engflow_cloud` config. |
 | `template/session_start.sh` | `.engflow/cloud-bridge/session_start.sh` | The SessionStart hook. It runs only in cloud sessions. |
-| `template/forwarder.py` | `.engflow/cloud-bridge/forwarder.py` | Optional. Keeps TLS end to end between Bazel and the cluster. |
+| `template/forwarder.py` | `.engflow/cloud-bridge/forwarder.py` | Optional. Lets Bazel use an mTLS client certificate. |
 
 `install.py` also adds the hook and an MCP approval to `.claude/settings.json`, and an `engflow` server to `.mcp.json`.

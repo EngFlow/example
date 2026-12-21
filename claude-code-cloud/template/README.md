@@ -23,7 +23,7 @@ downloads the archives, and Bazel reads them from the cluster.
 |---|---|
 | `bazelrc` | The Bazel flags, with a comment for each flag. It defines the `engflow_cloud` config. |
 | `session_start.sh` | The Claude Code SessionStart hook. It prepares the cloud VM (see below). |
-| `forwarder.py` | Optional. Keeps TLS end to end between Bazel and the cluster (see Network path). |
+| `forwarder.py` | Optional. Lets Bazel use an mTLS client certificate (see Network path). |
 
 The bridge also adds two entries outside this directory:
 
@@ -103,10 +103,11 @@ accepts the gateway's certificate. Thus:
 - mTLS client certificates do not work on this path. Use a token, or the
   forwarder.
 
-To keep TLS end to end, Bazel can connect through the session proxy with
-`forwarder.py`. It listens on a unix socket and tunnels each connection to
-`@CLUSTER@:443` with HTTP CONNECT. It copies bytes and does not read them. To
-use it:
+To use an mTLS client certificate, Bazel can connect through the session
+proxy with `forwarder.py`. It listens on a unix socket and tunnels each
+connection to `@CLUSTER@:443` with HTTP CONNECT, so the TLS connection goes
+from Bazel to the cluster. The forwarder does not hide the traffic from
+Anthropic, because Anthropic runs the cloud VM. To use it:
 
 1. In `session_start.sh`, before the `~/.bazelrc` lines, start it:
 
@@ -122,10 +123,8 @@ use it:
    common:engflow_cloud --bes_proxy=unix:/tmp/engflow-cloud-bridge/@CLUSTER@.sock
    ```
 
-With the forwarder, Bazel can also use an mTLS client certificate. Add
-`--tls_client_certificate=<file>` and `--tls_client_key=<file>` to the
-`engflow_cloud` config, and put the files in the VM. All users of the cloud
-environment can read them.
+Then add `--tls_client_certificate=<file>` and `--tls_client_key=<file>` to
+the `engflow_cloud` config, and put the files in the VM.
 
 The forwarder does not work if `@CLUSTER@` has a network secret. For a host
 with a network secret, the session proxy changes connections to HTTP/1.1, and

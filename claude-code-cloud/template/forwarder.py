@@ -3,8 +3,8 @@
 Bazel's gRPC client ignores HTTPS_PROXY, and --remote_proxy accepts only a
 unix socket. If HTTPS_PROXY is set, each connection goes through it with HTTP
 CONNECT. If not, each connection goes directly to the host. The forwarder
-copies bytes without reading them, so TLS stays end to end between Bazel and
-the cluster.
+copies bytes without reading them, so the cluster gets Bazel's mTLS client
+certificate.
 
 If another forwarder already answers on SOCKET_PATH, this one exits, so it is
 safe to start it again. A socket that nobody answers on is replaced.
