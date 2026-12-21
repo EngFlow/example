@@ -11,8 +11,8 @@ For the full setup, see [Use EngFlow in Claude Code cloud sessions](https://docs
 Run this at the root of your Bazel repo:
 
 ```bash
-ENGFLOW_CLUSTER=<cluster host> \
-  bash <(curl --fail --silent --location https://raw.githubusercontent.com/EngFlow/example/main/claude-code-cloud/install.sh)
+curl --fail --silent --location https://raw.githubusercontent.com/EngFlow/example/main/claude-code-cloud/install.py \
+  | ENGFLOW_CLUSTER=<cluster host> python3 -
 ```
 
 For remote execution, also set `ENGFLOW_RE_IMAGE=docker://<image>` and `ENGFLOW_RE_POOL=<pool>`. The image must match the CPU type of the pool (amd64 or arm64). Without an image, actions run in the cloud VM.
@@ -20,8 +20,7 @@ For remote execution, also set `ENGFLOW_RE_IMAGE=docker://<image>` and `ENGFLOW_
 Then commit the files:
 
 ```bash
-git add .engflow/cloud-bridge .claude/settings.json
-git add --force .mcp.json
+git add --force .engflow/cloud-bridge .claude/settings.json .mcp.json
 git commit --message "Add the EngFlow Cloud Bridge"
 ```
 
@@ -29,10 +28,10 @@ git commit --message "Add the EngFlow Cloud Bridge"
 
 | File | Installed as | Purpose |
 |:-----|:-------------|:--------|
-| `install.sh` | Not installed | Copies `template/` into the repo and replaces the placeholders. |
+| `install.py` | Not installed | Copies `template/` into the repo and replaces the placeholders. |
 | `template/README.md` | `.engflow/cloud-bridge/README.md` | Explains each file and flag. Give it to your coding agent. |
 | `template/bazelrc` | `.engflow/cloud-bridge/bazelrc` | The Bazel flags, in the `engflow_cloud` config. |
 | `template/session_start.sh` | `.engflow/cloud-bridge/session_start.sh` | The SessionStart hook. It runs only in cloud sessions. |
 | `template/forwarder.py` | `.engflow/cloud-bridge/forwarder.py` | Optional. Keeps TLS end to end between Bazel and the cluster. |
 
-`install.sh` also adds the hook and an MCP approval to `.claude/settings.json`, and an `engflow` server to `.mcp.json`.
+`install.py` also adds the hook and an MCP approval to `.claude/settings.json`, and an `engflow` server to `.mcp.json`.
