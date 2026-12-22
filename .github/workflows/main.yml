@@ -31,7 +31,7 @@ jobs:
       - "arch=arm64"
       - "os_distribution=tahoe"
       - "os_version=26"
-      - "revision=384737b1a2f579dc6dea4ef4341e232d217a5161"
+      - "revision=bd984c2560bd079d8ec3e50398821c9660060f89"
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -78,7 +78,7 @@ jobs:
       - "arch=arm64"
       - "os_distribution=tahoe"
       - "os_version=26"
-      - "revision=384737b1a2f579dc6dea4ef4341e232d217a5161"
+      - "revision=bd984c2560bd079d8ec3e50398821c9660060f89"
     timeout-minutes: 10
     strategy:
       fail-fast: false
